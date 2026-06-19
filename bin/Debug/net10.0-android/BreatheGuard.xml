@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BreatheGuard</name>
+    </assembly>
+    <members>
+        <member name="T:BreatheGuard.files.FaceVerificationPage">
+            <summary>
+            Face verification page — two modes:
+            
+             isRegistration = true  (ENROLL)
+               • Collect ENROLL_SAMPLE_COUNT face descriptors over stable frames
+               • Average them into one reference descriptor
+               • Save to disk via FaceService
+            
+             isRegistration = false  (VERIFY)
+               • Load stored reference descriptor for the user
+               • Each frame: extract descriptor → compute similarity vs reference
+               • Require STABLE_FRAMES_REQUIRED consecutive frames ≥ threshold
+               • Only then grant access — prevents a single lucky frame from passing
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.files.FaceVerificationPage.AverageDescriptors(System.Collections.Generic.List{System.Single[]})">
+            <summary>
+            Average multiple descriptors element-wise to produce a robust reference.
+            </summary>
+        </member>
+        <member name="T:BreatheGuard.Services.FaceService">
+            <summary>
+            Handles face enrollment (save) and verification (compare) using
+            Local Binary Pattern (LBP) histogram + Chi-Square distance.
+            
+            Why LBP?
+            - Works on grayscale, no GPU needed
+            - Very fast on mobile hardware
+            - Robust against lighting changes compared to raw pixel comparison
+            
+            Flow:
+              Register  → ExtractLbpHistogram() → SaveFaceData()
+              Login     → ExtractLbpHistogram() → LoadFaceData() → ComputeSimilarity()
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FaceService.ExtractDescriptor(OpenCvSharp.Mat)">
+            <summary>
+            Extract a normalised LBP histogram from a face ROI (grayscale Mat).
+            Returns null if the image is too small or empty.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:BreatheGuard.Services.FaceService.SaveFaceDescriptor(System.String,System.Single[])" -->
+        <member name="M:BreatheGuard.Services.FaceService.LoadFaceDescriptor(System.String)">
+            <summary>
+            Load persisted face descriptor. Returns null if not enrolled.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FaceService.IsEnrolled(System.String)">
+            <summary>
+            Returns whether a descriptor file exists for the given user.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FaceService.ComputeSimilarity(System.Single[],System.Single[])">
+            <summary>
+            Compute similarity [0, 100] between two LBP descriptors.
+            Uses Chi-Square distance, converted to a percentage.
+            
+            Chi-Square: χ² = Σ (hi - ri)² / (hi + ri + ε)
+            Lower distance = more similar.
+            We convert to [0,100] via: similarity = 100 * exp(-k * χ²)
+            k=0.5 calibrated empirically for 128x128 LBP grid.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FaceService.ComputeGridLbpHistogram(OpenCvSharp.Mat)">
+            <summary>
+            Compute a grid-based uniform LBP histogram.
+            The image is divided into LBP_GRID_X * LBP_GRID_Y cells.
+            Each cell produces a normalised histogram of uniform LBP codes.
+            All cell histograms are concatenated into one feature vector.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FaceService.ComputeLbpHistogram(OpenCvSharp.Mat)">
+            <summary>
+            Classic 8-neighbourhood uniform LBP.
+            Returns a 59-bin histogram (58 uniform patterns + 1 non-uniform bin).
+            </summary>
+        </member>
+        <member name="F:BreatheGuard.Services.FaceService._uniformTable">
+            <summary>
+            Map an 8-bit LBP code to a uniform pattern bin (0-57) or bin 58 (non-uniform).
+            A pattern is uniform if the circular bitstring has at most 2 transitions (0→1 or 1→0).
+            </summary>
+        </member>
+        <member name="T:BreatheGuard.Services.FuzzyLogicService">
+            <summary>
+            Sistem Pakar berbasis Fuzzy Logic (Logika Samar).
+            Digunakan untuk menentukan tingkat risiko ISPA (Rendah, Sedang, Tinggi, Kritis)
+            dengan menggabungkan dua variabel samar: Kualitas Udara (AQI) dan Jumlah Gejala Keluhan.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.FuzzyLogicService.EvaluateIspaRisk(System.Int32,System.Int32)">
+            <summary>
+            Proses Evaluasi Fuzzy Inference System (Metode Mamdani-like sederhana)
+            </summary>
+        </member>
+        <member name="T:BreatheGuard.Services.NeuralNetworkService">
+            <summary>
+            Artificial Neural Network (Feed-Forward Multi-Layer Perceptron).
+            Digunakan untuk memprediksi nilai Air Quality Index (AQI) berdasarkan
+            parameter lingkungan (PM2.5, Suhu, Kelembapan).
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.NeuralNetworkService.Relu(System.Double)">
+            <summary>
+            Fungsi Aktivasi ReLU (Rectified Linear Unit)
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.NeuralNetworkService.PredictAqi(System.Double,System.Double,System.Double)">
+            <summary>
+            Forward Propagation: Menghitung prediksi dari input hingga output
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.NeuralNetworkService.Train(System.Double,System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            Backpropagation: Melatih AI dengan menyesuaikan bobot (weights) berdasarkan error.
+            Ini memenuhi syarat tugas AI NN Dosen Anda.
+            </summary>
+        </member>
+        <member name="M:BreatheGuard.Services.NlpService.AnalyzeWithGeminiAsync(System.String,System.Int32)">
+            <summary>
+            Memanggil Google Gemini API (Sesuai instruksi Poin F).
+            </summary>
+        </member>
+        <member name="T:BreatheGuard.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>

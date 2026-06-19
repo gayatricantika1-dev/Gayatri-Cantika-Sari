@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreatheGuard.files.FaceVerificationPage"
+             Title="Biometric Scan"
+             BackgroundColor="#001F2D">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20">
+        
+        <!-- Header / Instructions -->
+        <VerticalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="5" Margin="0,0,0,20">
+            <Label x:Name="InstructionLabel" FontSize="22" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+            <Label x:Name="SubInstructionLabel" FontSize="14" TextColor="LightGray" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <!-- Camera Container with Oval Guide -->
+        <Grid Grid.Row="1" HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="320" HeightRequest="400">
+            <!-- Background hitam saat kamera memuat -->
+            <BoxView Color="Black" CornerRadius="10" />
+            
+            <!-- Gambar feed dari OpenCV -->
+            <Image x:Name="CameraFeed" Aspect="AspectFill" />
+            
+            <!-- Oval Overlay (Panduan Wajah) -->
+            <Ellipse Stroke="#42C0FB" StrokeThickness="4" StrokeDashArray="4,4" 
+                     WidthRequest="220" HeightRequest="300" 
+                     HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.8" />
+            
+            <!-- Scan Line Placeholder -->
+            <BoxView x:Name="ScanLine" Color="LimeGreen" HeightRequest="2" WidthRequest="220" 
+                     VerticalOptions="Center" IsVisible="False" Opacity="0.5" />
+        </Grid>
+
+        <!-- Footer / Status & Progress -->
+        <Frame Grid.Row="2" BackgroundColor="#00405C" CornerRadius="15" Padding="20" HasShadow="True" Margin="0,20,0,0">
+            <VerticalStackLayout Spacing="10">
+                <Label x:Name="StatusLabel" FontSize="16" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                
+                <Label x:Name="SimilarityLabel" FontSize="14" TextColor="LightGray" HorizontalOptions="Center" />
+                
+                <ProgressBar x:Name="SimilarityProgress" Progress="0.0" ProgressColor="OrangeRed" HeightRequest="10" />
+                
+                <Label x:Name="FrameInfoLabel" FontSize="12" TextColor="LightBlue" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Frame>
+
+    </Grid>
+</ContentPage>

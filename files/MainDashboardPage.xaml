@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreatheGuard.files.MainDashboardPage"
+             Title="Dashboard Pemantauan Udara"
+             BackgroundColor="#002D40">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <Label x:Name="WelcomeLabel" FontSize="24" FontAttributes="Bold" TextColor="White" />
+            
+            <Label Text="Pilih Wilayah Pemantauan (Jawa Timur):" TextColor="LightGray" />
+            <Picker x:Name="RegionPicker" Title="Pilih Kota" TextColor="White" TitleColor="LightGray" SelectedIndexChanged="OnRegionChanged">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Gresik</x:String>
+                        <x:String>Mojokerto</x:String>
+                        <x:String>Jombang</x:String>
+                        <x:String>Surabaya</x:String>
+                        <x:String>Sidoarjo</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Frame BackgroundColor="#00405C" CornerRadius="10" Padding="15" HasShadow="True">
+                <VerticalStackLayout>
+                    <Label x:Name="AqiTitleLabel" Text="Kualitas Udara (AQI)" FontSize="18" TextColor="LightGray" />
+                    <Label x:Name="AqiValueLabel" Text="75 - Sedang" FontSize="28" FontAttributes="Bold" TextColor="#F39C12" />
+                    <Label x:Name="AqiMovingAverageLabel" Text="Moving Average (24h): 72" FontSize="14" TextColor="LightGray" Margin="0,5,0,0"/>
+                </VerticalStackLayout>
+            </Frame>
+            
+            <Frame BackgroundColor="#8B0000" CornerRadius="10" Padding="15" HasShadow="True">
+                <VerticalStackLayout>
+                    <Label Text="Peringatan ISPA (Threshold Detection)" FontSize="18" TextColor="White" FontAttributes="Bold" />
+                    <Label Text="Tingkat polutan mendekati batas bahaya ISPA. Kurangi aktivitas luar ruangan." TextColor="White" Margin="0,10,0,0" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Button x:Name="AdminPanelButton" Text="Akses Dashboard Admin/Operator" BackgroundColor="#E67E22" TextColor="White" FontAttributes="Bold" CornerRadius="10" IsVisible="False" />
+
+            <!-- NLP CHATBOX -->
+            <Frame BackgroundColor="#001F2D" CornerRadius="10" Padding="15" HasShadow="True" Margin="0,10,0,0" HeightRequest="300">
+                <Grid RowDefinitions="Auto, *, Auto">
+                    <Label Grid.Row="0" Text="🤖 Asisten Medis NLP" FontSize="18" TextColor="White" FontAttributes="Bold" Margin="0,0,0,10" />
+                    
+                    <ScrollView Grid.Row="1" x:Name="ChatScrollView" VerticalScrollBarVisibility="Always">
+                        <VerticalStackLayout x:Name="ChatContainer" Spacing="10" Padding="5">
+                            <Frame BackgroundColor="#002D40" CornerRadius="10" Padding="10" HorizontalOptions="Start" MaximumWidthRequest="300">
+                                <Label Text="Sistem: Halo! Ceritakan kondisi kesehatan Anda hari ini, atau sapa saya bebas seperti AI Gemini." TextColor="LightGray" FontSize="14" />
+                            </Frame>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="*, Auto" ColumnSpacing="10" Margin="0,10,0,0">
+                        <Entry x:Name="ChatInput" Grid.Column="0" Placeholder="Ketik pesan..." TextColor="White" PlaceholderColor="Gray" BackgroundColor="#00405C" />
+                        <Button Grid.Column="1" Text="Kirim" BackgroundColor="#42C0FB" TextColor="White" Clicked="OnSendChatClicked" />
+                    </Grid>
+                </Grid>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

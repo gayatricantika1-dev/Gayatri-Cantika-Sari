@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreatheGuard.files.MainPage"
+             Title="BreatheGuard - Beranda"
+             BackgroundColor="#002D40">
+    <VerticalStackLayout Spacing="25" Padding="30" VerticalOptions="Center">
+        <Label Text="BreatheGuard" FontSize="36" FontAttributes="Bold" TextColor="#42C0FB" HorizontalOptions="Center" />
+        <Label Text="Selamat Datang! Silakan masuk atau daftar." FontSize="16" TextColor="White" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+
+        <Frame BackgroundColor="#00405C" CornerRadius="15" Padding="20" HasShadow="True">
+            <VerticalStackLayout Spacing="15">
+                <Entry x:Name="UsernameEntry" Placeholder="Username" PlaceholderColor="LightGray" TextColor="White" />
+                <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" PlaceholderColor="LightGray" TextColor="White" />
+                <Button Text="Login" BackgroundColor="#42C0FB" TextColor="White" FontAttributes="Bold" CornerRadius="10" Clicked="OnLoginClicked" />
+                <Label Text="Belum punya akun?" TextColor="LightGray" HorizontalOptions="Center" Margin="0,10,0,0"/>
+                <Button Text="Register (Daftar)" BackgroundColor="Transparent" BorderColor="#42C0FB" BorderWidth="2" TextColor="#42C0FB" FontAttributes="Bold" CornerRadius="10" Clicked="OnRegisterClicked" />
+            </VerticalStackLayout>
+        </Frame>
+    </VerticalStackLayout>
+</ContentPage>

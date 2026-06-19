@@ -1,0 +1,10 @@
+<api type="debug" assembly-name="BreatheGuard" mvid="472c87bb01634ed899a58091ea0d91f5">
+  <java-to-managed>
+    <entry java-name="crc64da43d2db50369975/MainActivity" managed-name="BreatheGuard.MainActivity, BreatheGuard" managed-type-token-id="33554444" />
+    <entry java-name="crc64da43d2db50369975/MainApplication" managed-name="BreatheGuard.MainApplication, BreatheGuard" managed-type-token-id="33554445" />
+  </java-to-managed>
+  <managed-to-java>
+    <entry java-name="crc64da43d2db50369975/MainActivity" managed-name="BreatheGuard.MainActivity, BreatheGuard" managed-type-token-id="33554444" />
+    <entry java-name="crc64da43d2db50369975/MainApplication" managed-name="BreatheGuard.MainApplication, BreatheGuard" managed-type-token-id="33554445" />
+  </managed-to-java>
+</api>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreatheGuard.files.RegisterPage"
+             Title="Register"
+             BackgroundColor="#002D40">
+    <VerticalStackLayout Spacing="20" Padding="30" VerticalOptions="Center">
+        <Label Text="Pendaftaran Akun" FontSize="28" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+
+        <Frame BackgroundColor="#00405C" CornerRadius="15" Padding="20">
+            <VerticalStackLayout Spacing="15">
+                <Entry x:Name="RegUsernameEntry" Placeholder="Username Baru" PlaceholderColor="LightGray" TextColor="White" />
+                <Entry x:Name="RegPasswordEntry" Placeholder="Password" IsPassword="True" PlaceholderColor="LightGray" TextColor="White" />
+                <Entry x:Name="RegConfirmPasswordEntry" Placeholder="Konfirmasi Password" IsPassword="True" PlaceholderColor="LightGray" TextColor="White" />
+                
+                <Label Text="Pilih Role Anda:" TextColor="White" />
+                <Picker x:Name="RolePicker" Title="Pilih Role" TextColor="White" TitleColor="LightGray">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Pengguna Umum</x:String>
+                            <x:String>Operator</x:String>
+                            <x:String>Admin</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+
+                <Button Text="Lanjut Pindai Wajah" BackgroundColor="#42C0FB" TextColor="White" FontAttributes="Bold" CornerRadius="10" Clicked="OnRegisterClicked" Margin="0,10,0,0"/>
+                
+                <Label x:Name="NlpErrorLabel" TextColor="#FF6B6B" IsVisible="False" Margin="0,10,0,0" />
+            </VerticalStackLayout>
+        </Frame>
+    </VerticalStackLayout>
+</ContentPage>
