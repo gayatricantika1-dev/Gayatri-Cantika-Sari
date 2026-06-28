@@ -2,20 +2,24 @@ using OpenCvSharp;
 using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
+using BreatheGuard.Models;
+using BreatheGuard.Services;
 
 namespace BreatheGuard.Views;
 
 public partial class VerificationPage : ContentPage
 {
+    private string _username;
     private string _role;
     private CascadeClassifier _faceCascade;
     private VideoCapture _capture;
     private bool _isCapturing;
     private bool _isAuthenticated;
 
-    public VerificationPage(string role)
+    public VerificationPage(string username, string role)
     {
         InitializeComponent();
+        _username = username;
         _role = role;
     }
 
@@ -102,20 +106,41 @@ public partial class VerificationPage : ContentPage
                     _faceFramesDetected = 0; // Reset jika wajah hilang
                 }
 
-                var imageBytes = frame.ToMemoryStream(".jpg").ToArray();
+                var imageBytes = frame.ToMemoryStream(".png").ToArray();
                 MainThread.BeginInvokeOnMainThread(async () =>
                 {
                     CameraFeed.Source = ImageSource.FromStream(() => new MemoryStream(imageBytes));
                     
                     if (_isAuthenticated)
                     {
-                        StatusLabel.Text = "Wajah terverifikasi! Membuka Dashboard...";
+                        StatusLabel.Text = "Wajah terverifikasi! Menyimpan log...";
                         StatusLabel.TextColor = Colors.LimeGreen;
                         _isCapturing = false;
                         _capture.Release();
                         
-                        // Jeda 2 detik agar pengguna sempat melihat kotak hijau di wajahnya
-                        await Task.Delay(2000); 
+                        // Simpan foto login ke database
+                        try
+                        {
+                            string appDataDir = FileSystem.AppDataDirectory;
+                            string fileName = $"login_photo_{DateTime.Now:yyyyMMddHHmmss}.png";
+                            string photoPath = System.IO.Path.Combine(appDataDir, fileName);
+                            System.IO.File.WriteAllBytes(photoPath, imageBytes);
+
+                            var db = new DatabaseService();
+                            await db.SaveLoginHistoryAsync(new LoginHistory
+                            {
+                                Tanggal = DateTime.Now,
+                                Username = _username,
+                                PhotoPath = photoPath
+                            });
+                        }
+                        catch (Exception ex)
+                        {
+                            await App.Current.MainPage.DisplayAlert("Error Simpan Foto Login", ex.Message, "OK");
+                        }
+                        
+                        // Jeda 2 detik agar pengguna sempat melihat pesan
+                        await Task.Delay(2000);
                         
                         await Navigation.PushAsync(new DashboardPage(_role));
                         Navigation.RemovePage(this);

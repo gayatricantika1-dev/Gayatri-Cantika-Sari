@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreatheGuard.files.HistoryPage"
+             Title="Riwayat Database SQLite"
+             BackgroundColor="#001F2D">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <Label Grid.Row="0" Text="Database SQLite" FontSize="20" FontAttributes="Bold" TextColor="White" Padding="20,20,20,10" />
+        
+        <HorizontalStackLayout Grid.Row="1" Spacing="10" Padding="20,0,20,10">
+            <Button Text="Data NLP" BackgroundColor="#00405C" TextColor="White" Clicked="OnDataNlpClicked" />
+            <Button Text="Foto Wajah" BackgroundColor="#00405C" TextColor="White" Clicked="OnDataFotoClicked" />
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="2" x:Name="HistoryList" Margin="20,0,20,20">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame BackgroundColor="#00405C" CornerRadius="10" Margin="0,5,0,5" Padding="15">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="{Binding Tanggal, StringFormat='Waktu: {0:dd MMM yyyy HH:mm}'}" TextColor="LightGray" FontSize="12" />
+                            <Label Text="{Binding Keluhan, StringFormat='Keluhan: {0}'}" TextColor="White" FontAttributes="Bold" />
+                            <Label Text="{Binding AqiSaatIni, StringFormat='Kondisi AQI: {0}'}" TextColor="Orange" />
+                            <Label Text="{Binding SaranAi}" TextColor="LightBlue" FontSize="14" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <CollectionView Grid.Row="2" x:Name="LoginHistoryList" Margin="20,0,20,20" IsVisible="False">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame BackgroundColor="#00405C" CornerRadius="10" Margin="0,5,0,5" Padding="15">
+                        <HorizontalStackLayout Spacing="15">
+                            <Image Source="{Binding PhotoPath}" WidthRequest="80" HeightRequest="80" Aspect="AspectFill" />
+                            <VerticalStackLayout Spacing="5" VerticalOptions="Center">
+                                <Label Text="{Binding Username, StringFormat='User: {0}'}" TextColor="White" FontAttributes="Bold" FontSize="16" />
+                                <Label Text="{Binding Tanggal, StringFormat='Login: {0:dd MMM yyyy HH:mm}'}" TextColor="LightGray" FontSize="14" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

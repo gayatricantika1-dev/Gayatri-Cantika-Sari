@@ -14,7 +14,8 @@ public class NlpService
     // KOSONGKAN API KEY INI. 
     // Jika API Key kosong, program akan menggunakan fallback ke NLP lokal (Fuzzy).
     // Ini memastikan program tetap jalan saat demo di depan dosen walaupun tanpa internet/API Key.
-    private readonly string _geminiApiKey = "AIzaSyDPbk0-c_8aS1pti4rhHm7rz6Bov_a3vNM"; 
+    private readonly string _geminiApiKey = ""; 
+
 
     /// <summary>
     /// Memanggil Google Gemini API (Sesuai instruksi Poin F).

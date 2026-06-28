@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta AQI</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { padding: 0; margin: 0; background-color: #002D40; }
+        html, body, #map { height: 100%; width: 100%; }
+        .aqi-marker {
+            background-color: #F39C12;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 50%;
+            border: 2px solid white;
+            line-height: 40px;
+            width: 40px;
+            height: 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        .aqi-marker.good { background-color: #2ECC71; }
+        .aqi-marker.moderate { background-color: #F39C12; }
+        .aqi-marker.bad { background-color: #E74C3C; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        // Inisialisasi Peta (Contoh: Pusat Jakarta)
+        var map = L.map('map').setView([-6.2088, 106.8456], 12);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Fungsi untuk membuat custom icon
+        function createAqiIcon(aqi, status) {
+            return L.divIcon({
+                className: 'custom-div-icon',
+                html: "<div class='aqi-marker " + status + "'>" + aqi + "</div>",
+                iconSize: [40, 40],
+                iconAnchor: [20, 20]
+            });
+        }
+
+        // Tambah beberapa marker sensor fiktif
+        L.marker([-6.2088, 106.8456], {icon: createAqiIcon(75, 'moderate')}).addTo(map).bindPopup('<b>Sensor Pusat</b><br>AQI: 75 (Sedang)');
+        L.marker([-6.1500, 106.9000], {icon: createAqiIcon(120, 'bad')}).addTo(map).bindPopup('<b>Sensor Utara</b><br>AQI: 120 (Tidak Sehat)');
+        L.marker([-6.2800, 106.8000], {icon: createAqiIcon(45, 'good')}).addTo(map).bindPopup('<b>Sensor Selatan</b><br>AQI: 45 (Baik)');
+    </script>
+</body>
+</html>

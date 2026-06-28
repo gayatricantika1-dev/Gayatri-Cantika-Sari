@@ -12,9 +12,43 @@ public partial class DashboardPage : ContentPage
         InitializeComponent();
         WelcomeLabel.Text = $"Selamat Datang, {role}";
 
+        // Tampilkan peta dari Resources/Raw
+        LoadMapAsync();
+
+        // Diferensiasi UI berdasarkan role
         if (role == "Admin")
         {
             AdminPanelButton.IsVisible = true;
+            ChatBoxContainer.IsVisible = false; // Sembunyikan chatbox dari Admin
+        }
+        else if (role == "Operator")
+        {
+            OperatorPanelButton.IsVisible = true;
+            ChatBoxContainer.IsVisible = false; // Sembunyikan chatbox dari Operator
+        }
+        else
+        {
+            // Pengguna Umum
+            ChatBoxContainer.IsVisible = true;
+            AdminPanelButton.IsVisible = false;
+            OperatorPanelButton.IsVisible = false;
+        }
+    }
+
+    private async void LoadMapAsync()
+    {
+        try
+        {
+            // Gunakan OpenAppPackageFileAsync untuk membaca dari folder Raw
+            using var stream = await FileSystem.OpenAppPackageFileAsync("map.html");
+            using var reader = new StreamReader(stream);
+            string html = await reader.ReadToEndAsync();
+            
+            MapWebView.Source = new HtmlWebViewSource { Html = html };
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", "Gagal memuat peta: " + ex.Message, "OK");
         }
     }
 

@@ -219,18 +219,24 @@ public partial class FaceVerificationPage : ContentPage
                 {
                     uiStatus = "ROI wajah terlalu kecil, mundur sedikit...";
                 }
-                else if (_isRegistration)
-                {
-                    uiStatus = ProcessEnrollFrame(descriptor, faces.Length, out similarity);
-                }
                 else
                 {
-                    uiStatus = ProcessVerifyFrame(descriptor, out similarity);
+                    // ---- 3. Prepare Image Bytes -----------------------------------------
+                    byte[] imgBytes = frame.ToMemoryStream(".png").ToArray();
+
+                    if (_isRegistration)
+                    {
+                        uiStatus = ProcessEnrollFrame(descriptor, imgBytes, faces.Length, out similarity);
+                    }
+                    else
+                    {
+                        uiStatus = ProcessVerifyFrame(descriptor, imgBytes, out similarity);
+                    }
                 }
             }
 
-            // ---- 3. Update UI --------------------------------------------------
-            byte[] imgBytes = frame.ToMemoryStream(".jpg").ToArray();
+            // ---- 4. Update UI --------------------------------------------------
+            byte[] displayImgBytes = frame.ToMemoryStream(".png").ToArray();
             
             // Fix CS1628: Create a local copy of the variable to capture in the lambda
             double displaySimilarity = similarity;
@@ -272,7 +278,7 @@ public partial class FaceVerificationPage : ContentPage
     // Enroll logic
     // -----------------------------------------------------------------------
 
-    private string ProcessEnrollFrame(float[] descriptor, int faceCount, out double similarity)
+    private string ProcessEnrollFrame(float[] descriptor, byte[] imgBytes, int faceCount, out double similarity)
     {
         similarity = 0;
         _enrollSamples.Add(descriptor);
@@ -289,6 +295,18 @@ public partial class FaceVerificationPage : ContentPage
 
             MainThread.BeginInvokeOnMainThread(async () =>
             {
+                try
+                {
+                    // Simpan juga foto pendaftaran wajah (PNG)
+                    string appDataDir = FileSystem.AppDataDirectory;
+                    string photoPath = System.IO.Path.Combine(appDataDir, $"face_enroll_{_username}.png");
+                    System.IO.File.WriteAllBytes(photoPath, imgBytes);
+                }
+                catch (Exception ex)
+                {
+                    await App.Current.MainPage.DisplayAlert("Error Simpan Foto", ex.Message, "OK");
+                }
+
                 SimilarityProgress.Progress     = 1.0;
                 SimilarityProgress.ProgressColor = Colors.LimeGreen;
                 SimilarityLabel.Text             = "Data biometrik tersimpan ✓";
@@ -310,7 +328,7 @@ public partial class FaceVerificationPage : ContentPage
     // Verify logic
     // -----------------------------------------------------------------------
 
-    private string ProcessVerifyFrame(float[] probeDescriptor, out double similarity)
+    private string ProcessVerifyFrame(float[] probeDescriptor, byte[] imgBytes, out double similarity)
     {
         similarity = _faceService.ComputeSimilarity(probeDescriptor, _referenceDescriptor!);
         _lastSimilarity = similarity;
@@ -337,6 +355,20 @@ public partial class FaceVerificationPage : ContentPage
                         SimilarityLabel.Text             = $"Kemiripan: {finalSimilarity:F1}% ✓";
                         StatusLabel.TextColor            = Colors.LimeGreen;
                         StatusLabel.Text                 = $"Wajah terverifikasi ({finalSimilarity:F1}%) — Membuka Dashboard...";
+
+                        // Simpan foto login ke database
+                        string appDataDir = FileSystem.AppDataDirectory;
+                        string fileName = $"face_verify_{DateTime.Now:yyyyMMddHHmmss}.png";
+                        string photoPath = System.IO.Path.Combine(appDataDir, fileName);
+                        System.IO.File.WriteAllBytes(photoPath, imgBytes);
+
+                        var db = new DatabaseService();
+                        await db.SaveLoginHistoryAsync(new BreatheGuard.Models.LoginHistory
+                        {
+                            Tanggal = DateTime.Now,
+                            Username = _username,
+                            PhotoPath = photoPath
+                        });
 
                         await Task.Delay(1800);
                         await Navigation.PushAsync(new MainDashboardPage(_role));

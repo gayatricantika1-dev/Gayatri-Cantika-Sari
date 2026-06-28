@@ -7,18 +7,45 @@ public partial class MainDashboardPage : ContentPage
     private NlpService _nlpService = new NlpService();
     private NeuralNetworkService _nnService = new NeuralNetworkService();
     private int _currentAqi = 75; 
+    private string _role;
 
     public MainDashboardPage(string role)
     {
         InitializeComponent();
+        _role = role;
         WelcomeLabel.Text = $"Selamat Datang, {role}";
 
-        if (role == "Admin" || role == "Operator")
+        if (role == "Admin")
         {
             AdminPanelButton.IsVisible = true;
+            ChatBoxContainer.IsVisible = false; // Sembunyikan chatbox
+        }
+        else if (role == "Operator")
+        {
+            OperatorPanelButton.IsVisible = true;
+            ChatBoxContainer.IsVisible = false; // Sembunyikan chatbox
+        }
+        else
+        {
+            ChatBoxContainer.IsVisible = true;
         }
         
+        LoadMapAsync();
+        
         RegionPicker.SelectedIndex = 0; // Default Gresik
+    }
+
+    private void LoadMapAsync()
+    {
+        try
+        {
+            // Menampilkan langsung peta live dari IQAir agar persis seperti yang diinginkan (Peta + Heatmap + Ranking)
+            MapWebView.Source = "https://www.iqair.com/id/air-quality-map";
+        }
+        catch (Exception ex)
+        {
+            DisplayAlert("Error", "Gagal memuat peta: " + ex.Message, "OK");
+        }
     }
 
     private void OnRegionChanged(object sender, EventArgs e)
@@ -65,6 +92,7 @@ public partial class MainDashboardPage : ContentPage
         var db = new DatabaseService();
         await db.SaveDiagnosisAsync(new NlpDiagnosisLog
         {
+            Role = _role,
             Tanggal = DateTime.Now,
             Keluhan = userInput,
             AqiSaatIni = _currentAqi,
@@ -92,5 +120,10 @@ public partial class MainDashboardPage : ContentPage
 
         frame.Content = label;
         ChatContainer.Children.Add(frame);
+    }
+
+    private async void OnViewDatabaseClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new HistoryPage(_role));
     }
 }
